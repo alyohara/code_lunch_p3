@@ -1,193 +1,136 @@
 # Fullstack To-Do List App
 
-**Author:** Angel Leonardo Bianco (<angel.leonardo.bianco@gmail.com>)
-
----
-
-## Project History
-
-- **2025-08-24**: Project initialized. Backend and frontend structure created. Auth, CRUD, and protected routes implemented. Tailwind CSS configured. Documentation and test cases added.
-- **2025-08-24**: Added reusable components, HTTP test file, and improved documentation for deployment and usage.
-
----
+Fullstack task management application with JWT authentication, protected routes, and user-scoped CRUD operations.
 
 ## Overview
 
-A fullstack to-do list application with user authentication. Backend uses Node.js, Express, and SQLite (easy to migrate to MongoDB). Frontend is built with React, React Router, and Tailwind CSS. JWT is used for authentication. The project is ready for deployment and includes test cases and usage examples.
+This project includes:
 
----
+- Backend API with Express + SQLite
+- Frontend SPA with React + React Router + Tailwind CSS
+- Authentication flow with JWT
+- User-specific task lifecycle (create, read, update, delete, complete)
 
-## Features
+## Core Features
 
-- User registration and login (email + password)
-- JWT authentication
-- Personal to-do list per user
-- Add, edit, delete, and mark tasks as done
-- Protected routes (frontend)
-- Error handling and validation
-- Styled with Tailwind CSS
-- Ready for deployment (Vercel for frontend, Render/Heroku for backend)
-- HTTP test file for backend endpoints
+- User registration and login
+- JWT-based authentication
+- Protected frontend routes
+- Personal task list per authenticated user
+- CRUD operations for tasks
+- Mark tasks as completed
+- HTTP request collection for API validation (`backend/test.http`)
 
----
+## Tech Stack
 
-## Folder Structure
+- Backend: Node.js, Express, SQLite, JWT, bcryptjs
+- Frontend: React, React Router, Axios, Tailwind CSS
+- Tooling: nodemon, REST Client (`.http`) workflow
 
+## Architecture
+
+```mermaid
+flowchart LR
+      A[React Frontend] -->|HTTP + JWT| B[Express API]
+      B --> C[Auth Middleware]
+      B --> D[Task Routes]
+      B --> E[User Routes]
+      D --> F[(SQLite)]
+      E --> F
 ```
+
+## Repository Structure
+
+```text
 backend/
-  models/
-  routes/
-  middleware/
-  .env
-  server.js
-  package.json
-  test.http
+   middleware/
+   models/
+   routes/
+   server.js
+   test.http
+   package.json
 frontend/
-  src/
-    components/
-    pages/
-    services/
-    App.js
-    index.css
-  tailwind.config.js
-  postcss.config.js
-  package.json
+   src/
+      components/
+      pages/
+      services/
+   package.json
 README.md
-README_GITHUB.md
 ```
 
----
+## Local Setup
 
-## Prerequisites
+### 1) Clone
 
-- Node.js >= 18
-- npm
-
----
-
-## Installation & Setup
-
-### 1. Clone the repository
-
-```sh
-git clone <your-repo-url>
-cd <repo-folder>
+```bash
+git clone https://github.com/alyohara/code_lunch_p3.git
+cd code_lunch_p3
 ```
 
-### 2. Backend Setup
+### 2) Backend
 
-```sh
+```bash
 cd backend
 npm install
 ```
 
-- The `.env` file is already provided:
-  ```env
-  JWT_SECRET=supersecretkey
-  DB_FILE=./database.sqlite
-  PORT=4000
-  ```
-- Start the backend server:
-  ```sh
-  npm run dev
-  ```
-- The server will run on [http://localhost:4000](http://localhost:4000)
+Create or update `.env`:
 
-#### HTTP API Testing
-- Use the `test.http` file with the REST Client extension in VS Code to test endpoints.
-- Replace `TOKEN` with your JWT after login/register.
-
-### 3. Frontend Setup
-
-```sh
-cd ../frontend
-npm install
+```env
+JWT_SECRET=your_strong_jwt_secret
+DB_FILE=./database.sqlite
+PORT=4000
 ```
 
-- Start the React app:
-  ```sh
-  npm start
-  ```
-- The app will run on [http://localhost:3000](http://localhost:3000)
+Run backend:
 
-#### Tailwind CSS
-- Tailwind is already configured in `tailwind.config.js`, `postcss.config.js`, and `src/index.css`.
-- Use Tailwind utility classes in your React components for styling.
+```bash
+npm run dev
+```
 
----
+API base URL: `http://localhost:4000`
 
-## Usage
+### 3) Frontend
 
-### Register
-- Go to `/register` and create a new user.
+```bash
+cd ../frontend
+npm install
+npm start
+```
 
-### Login
-- Go to `/login` and log in with your credentials.
+Frontend URL: `http://localhost:3000`
 
-### Tasks
-- Add, edit, delete, and mark tasks as done.
-- All actions are protected and require authentication.
+## Testing
 
-### Logout
-- Click the "Logout" button on the tasks page.
+### Backend API validation
 
----
+- Open `backend/test.http` with VS Code REST Client extension.
+- Execute requests in sequence (register/login/tasks).
+- Replace `TOKEN` placeholders with the JWT returned by login.
 
-## Test Cases
+### Frontend tests
 
-1. **Register a new user**
-   - Input: Valid email and password
-   - Expected: Receives JWT token, redirected to tasks page
-2. **Register with existing email**
-   - Input: Same email as before
-   - Expected: Error message "User already exists"
-3. **Login with correct credentials**
-   - Input: Valid email and password
-   - Expected: Receives JWT token, redirected to tasks page
-4. **Login with wrong credentials**
-   - Input: Wrong password
-   - Expected: Error message "Invalid credentials"
-5. **Add a new task**
-   - Input: Task title
-   - Expected: Task appears in the list
-6. **Edit a task**
-   - Input: Change task title
-   - Expected: Task title updates
-7. **Mark task as done**
-   - Input: Click checkbox
-   - Expected: Task is marked as completed
-8. **Delete a task**
-   - Input: Click delete
-   - Expected: Task is removed from the list
-9. **Logout**
-   - Input: Click logout
-   - Expected: Redirected to login page
-
----
+```bash
+cd frontend
+npm test
+```
 
 ## Deployment
 
-- **Frontend:** Deploy the `frontend` folder to Vercel.
-- **Backend:** Deploy the `backend` folder to Render or Heroku.
+- Frontend: deploy `frontend` to Vercel (or equivalent static host)
+- Backend: deploy `backend` to Render/Heroku/Fly.io with persistent SQLite volume or migrate to managed DB
 
----
+## Improvement Backlog
 
-## Comments & Tips
-
-- The backend uses SQLite for local development. To migrate to MongoDB, replace the logic in `models/user.js` and `models/task.js` with Mongoose models and update the connection in `server.js`.
-- The `test.http` file is useful for quickly testing API endpoints without a frontend.
-- All sensitive data (JWT secret, DB path) is managed via `.env`.
-- The code is commented for clarity and maintainability.
-- For any issues, check the logs in the terminal and ensure all dependencies are installed.
-
----
+- Add automated backend test suite (Jest + Supertest)
+- Add request rate limiting and auth hardening
+- Add Docker compose for local one-command startup
+- Replace SQLite with PostgreSQL for scalable production usage
 
 ## Author
 
-Angel Leonardo Bianco (<angel.leonardo.bianco@gmail.com>)
-
----
+Angel Leonardo Bianco (angel.leonardo.bianco@gmail.com)
 
 ## License
 
-This project is for educational and technical leveling purposes.
+MIT License. See `LICENSE`.
